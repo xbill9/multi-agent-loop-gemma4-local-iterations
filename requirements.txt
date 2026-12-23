@@ -1,0 +1,9 @@
+# Runtime dependencies for the four agents and the web app (system python3, no venv).
+a2a-sdk[http-server]>=1.4.1
+fastapi>=0.166.0
+google-adk>=2.16.0
+google-genai>=2.34.0  # google-adk 2.16 declares <3; the demo runs on 3.8.0
+httpx>=0.28.1
+httpx_sse>=0.4.3
+litellm>=1.113.3
+uvicorn>=0.54.0
