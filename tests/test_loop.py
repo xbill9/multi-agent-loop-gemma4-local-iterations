@@ -8,6 +8,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path[:0] = [os.path.join(ROOT, "shared"), os.path.join(ROOT, "scripts")]
+import analyze  # noqa: E402
 import facts  # noqa: E402
 import local_search  # noqa: E402
 from loop_policy import builder_message, novelty, room_for_another, rounds_in_budget, should_stop, specifics  # noqa: E402
@@ -45,6 +46,11 @@ class Policy(unittest.TestCase):
         last = builder_message("R", ["one", "two"], v, "last")
         self.assertNotIn("one", last)
         self.assertIn("more dates", last)
+
+
+class Report(unittest.TestCase):
+    def test_numbers_need_three_digits(self):
+        self.assertEqual(analyze.numbers("1.2 and 47.5 kg in 1,825, 12 of 0.5"), {"47.5", "1825"})
 
 
 class Search(unittest.TestCase):

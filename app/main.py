@@ -184,7 +184,7 @@ async def chat_stream(request: SimpleChatRequest):
             if event["author"] == "researcher":
                  yield json.dumps({"type": "progress", "text": "🔍 Researcher is gathering information..."}) + "\n"
             elif event["author"] == "judge":
-                 yield json.dumps({"type": "progress", "text": "⚖️ Judge is evaluating findings..."}) + "\n"
+                 yield json.dumps({"type": "progress", "text": "⚖️ Reviewing the findings..."}) + "\n"
             elif event["author"] == "content_builder":
                  yield json.dumps({"type": "progress", "text": "✍️ Content Builder is writing the course..."}) + "\n"
             # Each remote agent's reply arrives twice over A2A: first as a thought

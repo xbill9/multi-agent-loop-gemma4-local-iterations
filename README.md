@@ -14,7 +14,17 @@ A sibling of [multi-agent-loop-gemma4-local](https://github.com/xbill9/multi-age
 | Gemma 4 E4B | 6.9 | 7.8 | +0.9 (+0.1 to +1.9) |
 | Gemma 4 12B | 6.8 | 7.7 | +0.9 (-0.4 to +2.1) |
 
-The gain is about the same size for each model; only E4B's interval excludes zero.
+The gain is about the same size for each model; only E4B's interval excludes zero. The second round and the fixed critique change together here, so the table does not say how much each contributes. The codelab column has the builder read every draft and verdict; the original builder reads the whole session, which was not scored.
+
+⚠️ **The extra facts come with extra unsourced figures.** Numbers of three or more digits that appear in none of the topic's source articles, total over the same 12 courses:
+
+| Model | Codelab loop | 2 rounds, fixed critique | Change per course, 95% interval |
+| :--- | ---: | ---: | ---: |
+| Gemma 4 E2B | 0 | 4 | +0.3 (+0.1 to +0.6) |
+| Gemma 4 E4B | 1 | 16 | +1.2 (+0.5 to +2.1) |
+| Gemma 4 12B | 0 | 6 | +0.5 (+0.2 to +0.9) |
+
+A figure missing from the articles can still be true; these were not checked one by one. Check the figures in a course before teaching from it.
 
 ❌ **3 rounds add nothing reliable over 2, and 10 can cost facts.** Fixed critique, builder reads every draft:
 
@@ -70,7 +80,7 @@ make report              # recompute every table from results/
 | Setting | Default | Meaning |
 | :--- | :--- | :--- |
 | `LOOP_MAX` | `2` | most research rounds |
-| `LOOP_CRITIQUE` | `fixed` | `fixed`: one constant request for specifics, no model call; `judge`: the judge agent |
+| `LOOP_CRITIQUE` | `fixed` | `fixed`: one constant request for specifics, no model call; `sourced`: the same, limited to what the search returned (not measured yet); `judge`: the judge agent |
 | `LOOP_STOP` | `never` | `never`: run `LOOP_MAX` rounds; `judge`: stop at a pass; `novelty`: stop when little is new |
 | `LOOP_BUDGET_S` | `0` | seconds for the whole course; 0 is no limit |
 | `BUILDER_CONTEXT` | `drafts` | `drafts`: every draft and verdict; `last`: the last draft and all feedback; `full`: the whole session |

@@ -2,7 +2,9 @@
 web app on :8000, then the orchestrator's session is read back and scored by code.
 
     python3 scripts/smoke.py ["topic" ...]
-    SMOKE_OUT=results/x.jsonl SMOKE_REPS=2 SMOKE_ARM=name python3 scripts/smoke.py  (also keeps each course)
+    SMOKE_OUT=results/x.jsonl SMOKE_REPS=2 SMOKE_ARM=name python3 scripts/smoke.py  (also keeps each course,
+                                              and skips those already there for that arm)
+    SMOKE_SCORED=1 python3 scripts/smoke.py   the 12 topics of scripts/facts.py
 
 Per topic: seconds, research rounds, whether the researcher called search_wikipedia, the judge's last
 status (and whether it was valid JSON), whether the course has an H1 and at least one H2, the
@@ -18,13 +20,16 @@ import time
 
 import httpx
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import facts  # noqa: E402
+
 APP, ORCH = "http://localhost:8000", "http://localhost:8004"
 BUILDER_LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "logs", "content_builder.log")
-TOPICS = sys.argv[1:] or [
+TOPICS = sys.argv[1:] or (list(facts.TOPICS) if os.environ.get("SMOKE_SCORED") else [
     "the history of the Erie Canal",
     "how vaccines train the immune system",
     "the basics of photosynthesis",
-]
+])
 
 
 def builder_log_size() -> int:
@@ -73,6 +78,10 @@ def run(topic: str, user: str) -> dict:
         "h2": sum(ln.startswith("## ") for ln in lines),
         "builder_prompt_tokens": builder_prompt_tokens(log_at),
         "numbers": len(re.findall(r"\b\d[\d,.]*\b", course)),
+        "drafts": s["state"].get("research_history", []),
+        "verdicts": s["state"].get("judge_history", []),
+        "searches": [p["functionResponse"].get("response") for e in s["events"] if e["author"] == "researcher"
+                     for p in (e.get("content") or {}).get("parts") or [] if p.get("functionResponse")],
         "course": course,
     }
 
@@ -81,12 +90,17 @@ def main() -> int:
     stamp = int(time.time())
     reps = int(os.environ.get("SMOKE_REPS", "1"))
     out = os.environ.get("SMOKE_OUT")
-    rows = []
+    rows, done = [], set()
+    if out and os.path.exists(out):
+        with open(out) as f:
+            done = {(d["arm"], d["topic"], d.get("rep", 0)) for d in map(json.loads, f)}
     for r in range(reps):
         for i, t in enumerate(TOPICS):
-            row = run(t, f"smoke-{stamp}-{r}-{i}")
+            if (os.environ.get("SMOKE_ARM", ""), t, r) in done:
+                continue
+            row = {**run(t, f"smoke-{stamp}-{r}-{i}"), "rep": r}
             rows.append(row)
-            print(json.dumps({k: v for k, v in row.items() if k != "course"}), flush=True)
+            print(json.dumps({k: v for k, v in row.items() if k not in ("course", "drafts", "verdicts", "searches")}), flush=True)
             if out:
                 with open(out, "a") as f:
                     f.write(json.dumps(row) + "\n")

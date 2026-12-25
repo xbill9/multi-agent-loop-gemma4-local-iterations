@@ -10,6 +10,7 @@ Sibling of `~/multi-agent-loop-gemma4-local` that makes the research loop config
 
 - `shared/loop_policy.py` is used by the orchestrator and by `scripts/`, so the measurements replay the code the app runs. Agent directories symlink to `shared/`.
 - `scripts/facts.py` is the fact checklist; running it re-downloads `data/articles.json`, which changes what past runs were scored against.
+- `scripts/arms.sh` compares whole-app setups (codelab, fixed, sourced) and resumes; `make report` prints it.
 - `scripts/batch.sh` runs an experiment for one machine and resumes; `scripts/stack.sh` restarts the services against the saved articles (`WIKI_CORPUS`).
 - Wikipedia answers 403 to the 3050 machine; use `WIKI_CORPUS` there.
 

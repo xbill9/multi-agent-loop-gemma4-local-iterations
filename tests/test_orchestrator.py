@@ -61,7 +61,10 @@ class Loop(unittest.TestCase):
     def test_settings(self):
         judge = {"LOOP_CRITIQUE": "judge", "LOOP_STOP": "judge"}
         cases = [({}, 2), ({"LOOP_MAX": "3"}, 3), ({"LOOP_MAX": "1"}, 1), ({**judge, "LOOP_MAX": "3"}, 2),
-                 ({"LOOP_MAX": "5", "LOOP_BUDGET_S": "0.01"}, 1), ({"LOOP_MAX": "3", "LOOP_BUDGET_S": "900"}, 3)]
+                 ({"LOOP_MAX": "5", "LOOP_BUDGET_S": "0.01"}, 1), ({"LOOP_MAX": "3", "LOOP_BUDGET_S": "900"}, 3),
+                 ({"LOOP_CRITIQUE": "sourced"}, 2),
+                 ({"LOOP_MAX": "5", "LOOP_STOP": "novelty", "LOOP_MIN_GAIN": "0.6"}, 2),  # round 2: 1 new of 2 seen
+                 ({"LOOP_MAX": "3", "LOOP_STOP": "novelty", "LOOP_MIN_GAIN": "0.1"}, 3)]
 
         async def every():
             return await asyncio.gather(*(asyncio.to_thread(rounds, **e) for e, _ in cases))
@@ -72,6 +75,8 @@ class Loop(unittest.TestCase):
     def test_judge_rule_with_fixed_critique_is_refused(self):
         with self.assertRaisesRegex(RuntimeError, "LOOP_STOP=judge needs"):
             rounds(LOOP_STOP="judge")
+        with self.assertRaisesRegex(RuntimeError, "LOOP_STOP=judge needs"):
+            rounds(LOOP_STOP="judge", LOOP_CRITIQUE="sourced")
 
 
 if __name__ == "__main__":

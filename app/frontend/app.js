@@ -21,10 +21,10 @@ function updateStatus(text) {
     // Simple logic to highlight steps based on text content
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
     
-    if (text.toLowerCase().includes('research')) {
-        document.getElementById('step-researcher').classList.add('active');
-    } else if (text.toLowerCase().includes('judge') || text.toLowerCase().includes('evaluating')) {
+    if (text.toLowerCase().includes('review')) {
         document.getElementById('step-judge').classList.add('active');
+    } else if (text.toLowerCase().includes('research')) {
+        document.getElementById('step-researcher').classList.add('active');
     } else if (text.toLowerCase().includes('writ') || text.toLowerCase().includes('build')) {
         document.getElementById('step-builder').classList.add('active');
     }

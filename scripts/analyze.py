@@ -33,7 +33,8 @@ def load(pattern: str) -> list[dict]:
 
 
 def numbers(text: str) -> set[str]:
-    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text) if len(n.replace(",", "")) > 2}
+    """Numbers of three or more digits; the point is not a digit, so an outline's "1.2" is left out."""
+    return {n.replace(",", "") for n in re.findall(r"\d[\d,]*(?:\.\d+)?", text) if sum(ch.isdigit() for ch in n) > 2}
 
 
 SOURCE_NUMBERS = {t: numbers(" ".join(ARTS[a]["text"] for a in arts)) for t, (_, arts, _) in TOPICS.items()}
@@ -116,11 +117,11 @@ def main() -> None:
     print("Change in course facts, 95% interval:\n")
     table(["Setup", "1 to 2", "2 to 3", "3 to 5", "5 to 10", "3 to 10"], diffs)
     print("The codelab's loop (judge decides, cap 3) against 2 rounds with the fixed critique, builder reads all:\n")
-    rows = []
+    rows, extra = [], []
     for m in dict.fromkeys(m for m, _ in groups):
-        def score(cr, n):
+        def score(cr, n, measure=lambda t, text: len(covered(t, text))):
             ctx = "last" if n == 1 else "all"
-            return {(c["topic"], c["rep"]): len(covered(c["topic"], c["course"])) for c in cg[(m, cr, ctx, n)]}
+            return {(c["topic"], c["rep"]): measure(c["topic"], c["course"]) for c in cg[(m, cr, ctx, n)]}
         stop = {(r["topic"], r["rep"]): next((i for i, x in enumerate(r["rounds"][:3], 1) if passed(x["verdict"])), 3)
                 for r in groups[(m, "judge")]}
         old = {k: score("judge", n)[k] for k, n in stop.items()}
@@ -128,7 +129,13 @@ def main() -> None:
         d = [(k[0], new[k] - old[k]) for k in new if k in old]
         rows.append([m, f"{mean(old.values()):.1f}", f"{mean(new.values()):.1f}", by_topic_ci(d),
                      f"{sum(v > 0 for _, v in d)} / {sum(v == 0 for _, v in d)} / {sum(v < 0 for _, v in d)}"])
+        u_old = {k: score("judge", n, unsupported)[k] for k, n in stop.items()}
+        u_new = score("fixed", 2, unsupported)
+        extra.append([m, sum(u_old.values()), sum(u_new.values()),
+                      by_topic_ci([(k[0], u_new[k] - u_old[k]) for k in u_new if k in u_old])])
     table(["Model", "Codelab loop", "2 rounds, fixed critique", "Change, 95% interval", "Topics better / same / worse"], rows)
+    print("The same courses: numbers of three or more digits found nowhere in the source articles, total over the topics:\n")
+    table(["Model", "Codelab loop", "2 rounds, fixed critique", "Change per course, 95% interval"], extra)
     print("Numbers in the course found nowhere in the source articles, mean per course; builder prompt tokens, median:\n")
     rows = []
     for m, cr in groups:
@@ -195,6 +202,35 @@ def main() -> None:
                     [rounds_in_budget(s, a + j, b + j, w) if a + j + w <= s else 0 for s in (60, 120, 300)])
     table(["Setup", "First research", "Later research", "Judge", "Builder"] + [f"Total N={n}" for n in NS] +
           ["Fixed critique: 1 round", "2", "3", "Each extra round", "Rounds in 60 s", "in 120 s", "in 300 s"], rows)
+    arms_report()
+
+
+def arms_report() -> None:
+    """scripts/arms.sh: whole-app courses, each setup compared with the default on the same topics."""
+    for p in sorted(glob.glob(os.path.join(RES, "arms-*.jsonl"))):
+        g = defaultdict(dict)
+        for r in load(os.path.basename(p)):
+            g[r["arm"]][(r["topic"], r["rep"])] = r
+        base = g.get("fixed", {})
+        rows = []
+        for arm, rs in g.items():
+            both = [k for k in rs if k in base and arm != "fixed"]
+
+            def change(measure):
+                return by_topic_ci([(k[0], measure(rs[k]) - measure(base[k])) for k in both]) if both else "-"
+
+            def nfacts(r):
+                return len(covered(r["topic"], r["course"]))
+
+            def nextra(r):
+                return unsupported(r["topic"], r["course"])
+
+            v = rs.values()
+            rows.append([arm, len(rs), f"{mean(r['rounds'] for r in v):.1f}", f"{mean(map(nfacts, v)):.1f}", change(nfacts),
+                         f"{mean(map(nextra, v)):.2f}", change(nextra), f"{statistics.median(r['seconds'] for r in v):.0f}"])
+        print(f"#### Whole-app runs, {os.path.basename(p)[5:-6]} (change is against the default, same topics)\n")
+        table(["Setup", "Courses", "Rounds", "Facts", "Change, 95% interval", "Unsourced numbers", "Change, 95% interval",
+               "Seconds, median"], rows)
 
 
 if __name__ == "__main__":

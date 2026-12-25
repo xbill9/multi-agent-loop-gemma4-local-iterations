@@ -37,6 +37,7 @@ def create_save_output_callback(key: str):
 # --- Loop settings (the defaults are what measured best; see README.md) ---
 # LOOP_MAX       most research rounds (LoopAgent max_iterations)
 # LOOP_CRITIQUE  fixed: every round gets FIXED_FEEDBACK and the judge model is not called
+#                sourced: the same, with SOURCED_FEEDBACK, which allows only what the search returned
 #                judge: the judge agent reviews each round
 # LOOP_STOP      never: always run LOOP_MAX rounds
 #                judge: stop at the judge's first pass (the codelab's rule; needs LOOP_CRITIQUE=judge)
@@ -57,27 +58,34 @@ LOOP_ONLY = os.environ.get("LOOP_ONLY") == "1"
 if LOOP_MAX < 1:
     raise ValueError("LOOP_MAX must be at least 1")
 for name, value, allowed in (("LOOP_STOP", LOOP_STOP, ("never", "judge", "novelty")),
-                             ("LOOP_CRITIQUE", LOOP_CRITIQUE, ("fixed", "judge")),
+                             ("LOOP_CRITIQUE", LOOP_CRITIQUE, ("fixed", "sourced", "judge")),
                              ("BUILDER_CONTEXT", BUILDER_CONTEXT, ("drafts", "last", "full"))):
     if value not in allowed:
         raise ValueError(f"{name}={value}, expected one of {allowed}")
-if LOOP_STOP == "judge" and LOOP_CRITIQUE == "fixed":
-    raise ValueError("LOOP_STOP=judge needs LOOP_CRITIQUE=judge: the fixed critique never passes")
+if LOOP_STOP == "judge" and LOOP_CRITIQUE != "judge":
+    raise ValueError("LOOP_STOP=judge needs LOOP_CRITIQUE=judge: a constant critique never passes")
 FIXED_FEEDBACK = {
     "status": "fail",
     "feedback": "Too general. Add specific dates, the key people involved, and figures with numbers.",
 }
+SOURCED_FEEDBACK = {
+    "status": "fail",
+    "feedback": FIXED_FEEDBACK["feedback"] + " Search again for them, and use only dates, names and figures that "
+                "appear in the search results; leave out any that do not.",
+}
+CONSTANT_FEEDBACK = {"fixed": FIXED_FEEDBACK, "sourced": SOURCED_FEEDBACK}
 
 
 def fixed_critique(callback_context: CallbackContext, **kwargs):
-    """before_agent_callback for the judge: FIXED_FEEDBACK without a model call when LOOP_CRITIQUE=fixed."""
-    if LOOP_CRITIQUE != "fixed":
+    """before_agent_callback for the judge: a constant critique without a model call unless LOOP_CRITIQUE=judge."""
+    feedback = CONSTANT_FEEDBACK.get(LOOP_CRITIQUE)
+    if feedback is None:
         return None
     state = callback_context.state
     # ADK skips after_agent_callback when a before_agent_callback returns content.
-    state["judge_feedback"] = FIXED_FEEDBACK
-    state["judge_history"] = state.get("judge_history", []) + [FIXED_FEEDBACK]
-    return types.Content(role="model", parts=[types.Part(text=json.dumps(FIXED_FEEDBACK))])
+    state["judge_feedback"] = feedback
+    state["judge_history"] = state.get("judge_history", []) + [feedback]
+    return types.Content(role="model", parts=[types.Part(text=json.dumps(feedback))])
 
 
 _save_research = create_save_output_callback("research_findings")
