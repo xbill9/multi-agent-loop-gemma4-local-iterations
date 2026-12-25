@@ -1,5 +1,6 @@
 """Offline tests: no model, no server, no network."""
 
+import importlib.util
 import os
 import sys
 import unittest
@@ -37,6 +38,29 @@ class Models(unittest.TestCase):
         from gemma import RetryEmptyLiteLlm
         self.assertIsInstance(researcher.root_agent.model, RetryEmptyLiteLlm)
         self.assertEqual(researcher.root_agent.model.model, "openai/gemma-4-e2b")
+
+
+class BuilderTitle(unittest.TestCase):
+    def setUp(self):
+        path = os.path.join(ROOT, "agents", "content_builder", "agent.py")
+        spec = importlib.util.spec_from_file_location("builder_agent", path)
+        self.builder = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.builder)
+
+    def clean(self, text):
+        r = SimpleNamespace(content=types.Content(role="model", parts=[types.Part(text=text)]))
+        self.builder.drop_own_name(None, r)
+        return r.content.parts[0].text
+
+    def test_own_name_before_the_title_is_removed(self):
+        self.assertEqual(self.clean("content_builder\n# T\nbody"), "# T\nbody")
+        self.assertEqual(self.clean("content_builder: I will now write.\n\n# T\n## A"), "# T\n## A")
+
+        self.assertEqual(self.clean("As **content_builder**, I have written it.\n\n# T"), "# T")
+
+    def test_other_text_is_kept(self):
+        for text in ("# T\ncontent_builder\n# U", "content_builder with no title", "## A\ntext"):
+            self.assertEqual(self.clean(text), text)
 
 
 if __name__ == "__main__":
