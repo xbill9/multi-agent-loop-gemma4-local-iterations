@@ -14,7 +14,15 @@ A sibling of [multi-agent-loop-gemma4-local](https://github.com/xbill9/multi-age
 | Gemma 4 E4B | 6.9 | 7.8 | +0.9 (+0.1 to +1.9) |
 | Gemma 4 12B | 6.8 | 7.7 | +0.9 (-0.4 to +2.1) |
 
-The gain is about the same size for each model; only E4B's interval excludes zero. The second round and the fixed critique change together here, so the table does not say how much each contributes. The codelab column has the builder read every draft and verdict; the original builder reads the whole session, which was not scored.
+The gain is about the same size for each model; only E4B's interval excludes zero. The second round and the fixed critique change together here, so the table does not say how much each contributes. The codelab column has the builder read every draft and verdict, where the original builder reads the whole session.
+
+Run through the whole app with the original builder setting, E2B on the laptop CPU gives a similar result, one course per topic on the same 12 topics:
+
+| Setup | Rounds | Facts | Unsourced figures, total | Seconds, median |
+| :--- | ---: | ---: | ---: | ---: |
+| Codelab loop | 1.1 | 5.9 | 1 | 158 |
+| 2 rounds, fixed critique | 2.0 | 6.7 | 5 | 216 |
+| Change per course, 95% interval | | +0.8 (-0.1 to +1.6) | +0.3 (+0.0 to +0.8) | |
 
 ⚠️ **The extra facts come with extra unsourced figures.** Numbers of three or more digits that appear in none of the topic's source articles, total over the same 12 courses:
 
@@ -75,6 +83,7 @@ make serve               # E2B on an RTX 3050; M=e4b or M=12b, HW=cpu
 make run                 # agents on :8001-:8004, web app on :8000
 make smoke               # in a second terminal: six courses through the web app
 make report              # recompute every table from results/
+scripts/arms.sh cpu <label> e2b   # the whole-app comparison; stops and resumes
 ```
 
 | Setting | Default | Meaning |
@@ -94,7 +103,7 @@ The codelab's loop is `LOOP_MAX=3 LOOP_CRITIQUE=judge LOOP_STOP=judge BUILDER_CO
 - **One run holds every cap.** Each run goes 10 rounds; its first N rounds are what a cap of N produces. The builder then writes a course from the first 1, 2, 3, 5 and 10 rounds.
 - **Scoring is code.** 12 topics with 10 facts each (`scripts/facts.py`), every fact checked against the source articles.
 - **Search is fixed.** The researcher searches saved copies of 15 Wikipedia articles, so every run sees the same results. The app itself searches live Wikipedia.
-- **72 runs, 648 courses:** 12 topics, 3 models, 2 critiques, all on the 3050. The CPU runs measure time on 4 topics.
+- **72 runs, 648 courses:** 12 topics, 3 models, 2 critiques, all on the 3050. The CPU timing runs cover 4 topics; the whole-app comparison (`scripts/arms.sh`) adds 24 E2B courses on the CPU.
 - `scripts/batch.sh` reruns it; `results/` has every draft, verdict and course.
 
 **Scope:** one run per topic, model and critique, so differences of a few tenths of a fact are within noise. The score counts whether facts are present and says nothing about style or teaching quality. "Codelab loop" is replayed from the recorded runs, with the builder reading every draft and verdict.
