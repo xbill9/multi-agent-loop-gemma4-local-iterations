@@ -7,8 +7,8 @@ fixed3 | 6.00, 7.00, 7.17 | 6.33 | 0.83
 
 first drafts, before any setup differs: codelab 6.00, fixed 6.75, sourced 5.50, fixed1 5.75, fixed3 6.00 ; all 60: 6.00
 new facts a round adds to what the same run already had:
-  round 2: +0.8 (+0.4 to +1.2) over 36 runs; none in 21
-  round 3: +0.2 (+0.0 to +0.4) over 12 runs; none in 10
+  round 2: +0.8 (+0.4 to +1.2) over 36 runs; nothing new in 21 of 36
+  round 3: +0.2 (+0.0 to +0.4) over 12 runs; nothing new in 10 of 12
 
 fixed against fixed1: change +0.8 (-0.1 to +1.8), more facts on 6 topics, same on 3, fewer on 3
 fixed3 against fixed: change -0.3 (-1.2 to +0.3), more facts on 4 topics, same on 3, fewer on 5

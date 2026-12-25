@@ -1,0 +1,5 @@
+# 2026-12-25, one course typed into the web page in Chrome on the laptop, current code, default settings, live Wikipedia
+topic: the construction of the Panama Canal
+seconds from the click, read from the page: Researching 3, Reviewing 153, Researching 153, Reviewing 263, Writing 265
+page after it: /course.html, 1 title, 5 sections; the course text was not scored
+service logs: 0 lines with "error" or "traceback" in all five

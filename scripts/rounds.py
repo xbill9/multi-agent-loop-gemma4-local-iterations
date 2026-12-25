@@ -33,7 +33,7 @@ def main() -> None:
     for n, names in ((2, ("fixed", "sourced", "fixed3")), (3, ("fixed3",))):
         gain = [(t, len(covered(t, "\n".join(map(str, r["drafts"][:n])))) - len(covered(t, "\n".join(map(str, r["drafts"][:n - 1])))))
                 for a in names for t, r in arms[a].items()]
-        print(f"  round {n}: {by_topic_ci(gain)} over {len(gain)} runs; none in {sum(g == 0 for _, g in gain)}")
+        print(f"  round {n}: {by_topic_ci(gain)} over {len(gain)} runs; nothing new in {sum(g == 0 for _, g in gain)} of {len(gain)}")
     print()
     for a, b in (("fixed", "fixed1"), ("fixed3", "fixed"), ("fixed1", "codelab"), ("fixed", "codelab"), ("sourced", "fixed")):
         d = {t: len(covered(t, arms[a][t]["course"])) - len(covered(t, arms[b][t]["course"])) for t in arms[a]}
