@@ -1,0 +1,15 @@
+How Many Times Should an AI Agent Loop? Run Two Rounds and Stop
+
+A research agent and a critic can go round all day. Counting facts over 60 courses with Gemma 4 E2B on a laptop CPU, the second round adds something and the third almost nothing. What to set, what it costs in time, and what to check in the result.
+
+What is in it:
+
+- 🟢 A second round added 0.8 facts out of 10 to the research.
+- 🟢 One fixed sentence of feedback replaced the judge model.
+- ❌ A third round found nothing new in 10 of 12 runs.
+- ❌ The judge passed round 1 on 11 of 12 topics, once with only 3 of the 10 facts.
+
+dev.to (Google Developer Experts): https://dev.to/gde/how-many-times-should-an-ai-agent-loop-run-two-rounds-and-stop-5bb4
+Medium: https://xbill999.medium.com/how-many-times-should-an-ai-agent-loop-run-two-rounds-and-stop-771091591d3f
+Substack: https://xbill9.substack.com/p/how-many-times-should-an-ai-agent
+GitHub: https://github.com/xbill9/multi-agent-loop-gemma4-local-iterations

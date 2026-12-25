@@ -1,6 +1,8 @@
 devto-gde = https://dev.to/gde/how-many-times-should-an-ai-agent-loop-run-two-rounds-and-stop-5bb4
 builder = SKIP
-medium = PENDING
-substack = PENDING
-linkedin = PENDING
+medium = https://xbill999.medium.com/how-many-times-should-an-ai-agent-loop-run-two-rounds-and-stop-771091591d3f
+substack = https://xbill9.substack.com/p/how-many-times-should-an-ai-agent
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7542315845021057024/
 repo = https://github.com/xbill9/multi-agent-loop-gemma4-local-iterations
+linkedin-article = https://www.linkedin.com/pulse/how-many-times-should-ai-agent-loop-run-two-rounds-stop-mclean-tcsqc/
+slack = SKIP
