@@ -1,0 +1,20 @@
+seconds, median, Apollo's 3-round time from the rerun: {'codelab': 158, 'fixed': 216, 'sourced': 205, 'fixed1': 145, 'fixed3': 325}
+fixed over fixed1: mean extra 72 s per course
+fixed3 over fixed: mean extra 84 s per course
+unsourced figures, total: {'codelab': 1, 'fixed': 5, 'sourced': 1, 'fixed1': 3, 'fixed3': 8}
+courses with at least one: {'codelab': 1, 'fixed': 4, 'sourced': 1, 'fixed1': 1, 'fixed3': 6}
+facts found in 3-round drafts but missing from the course: 10
+courses in all: 60  facts checked per setup: 120
+round 1 judge passes, codelab: 11 of 12
+fixed: round 2 added ['21.5 kg of samples', 'July 16 launch', 'July 20 1969'] on the Apollo 11 mission
+fixed: round 2 added ['Goethals', 'opened 1914'] on the construction of the Panama Canal
+fixed: round 2 added ['Wilkins'] on the discovery of the structure of DNA
+fixed3: round 2 added ['ATP', 'NADPH', 'RuBisCO', 'stroma', 'thylakoid'] on the basics of photosynthesis
+fixed3: round 2 added ['ssthresh'] on how TCP congestion control works
+fixed3: round 3 added ['CUBIC'] on how TCP congestion control works
+fixed3: round 3 added ['brown dwarf'] on the life cycle of stars
+fixed3: round 2 added ['Eagle'] on the Apollo 11 mission
+fixed3: round 2 added ['asthenosphere'] on plate tectonics
+fixed3: round 2 added ['Goethals'] on the construction of the Panama Canal
+fixed3: round 2 added ['1953', 'Wilkins'] on the discovery of the structure of DNA
+fixed3: round 2 added ['version 1.0 in 1994'] on the history of the Linux kernel

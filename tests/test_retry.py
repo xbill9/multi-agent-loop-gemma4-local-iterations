@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(ROOT, "shared"))
 import otel_compat  # noqa: E402,F401  (before google.adk)
 
 from google.adk.models.lite_llm import LiteLlm  # noqa: E402
+from google.adk.models.llm_request import LlmRequest  # noqa: E402
 from google.adk.models.llm_response import LlmResponse  # noqa: E402
 from google.genai import types  # noqa: E402
 
@@ -35,7 +36,11 @@ TOOL = [
 ]
 
 
-def run(turns, retry="1"):
+NAMED = LlmRequest(config=types.GenerateContentConfig(
+    system_instruction='Write a course.\n\nYou are an agent. Your internal name is "content_builder".'))
+
+
+def run(turns, retry="1", request=None):
     """Drive gemma_model() against a stand-in LiteLlm that plays one scripted turn per call."""
     calls = []
 
@@ -45,7 +50,7 @@ def run(turns, retry="1"):
             yield r
 
     async def collect():
-        return [r async for r in gemma.gemma_model().generate_content_async(None)]
+        return [r async for r in gemma.gemma_model().generate_content_async(request)]
 
     with (
         mock.patch.object(LiteLlm, "generate_content_async", generate),
@@ -69,6 +74,14 @@ class Retry(unittest.TestCase):
 
     def test_whitespace_only_text_is_empty(self):
         self.assertEqual(run([BLANK_TEXT, TEXT]), (TEXT, 2))
+
+    def test_only_the_agents_own_name_is_empty(self):
+        for text in ("content_builder", "**content_builder**\n", "# content_builder"):
+            self.assertEqual(run([[response(types.Part(text=text))], TEXT], request=NAMED), (TEXT, 2))
+
+    def test_text_that_goes_on_after_the_name_is_a_reply(self):
+        turn = [response(types.Part(text="content_builder\n# Title"))]
+        self.assertEqual(run([turn], request=NAMED), (turn, 1))
 
     def test_three_empty_turns_return_the_last(self):
         self.assertEqual(run([EMPTY, EMPTY, EMPTY]), (EMPTY, 3))

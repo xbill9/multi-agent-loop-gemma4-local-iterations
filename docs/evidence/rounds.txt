@@ -1,0 +1,38 @@
+setup | facts found in drafts after round 1, 2, 3 | facts in the course | found but left out of the course
+codelab | 6.00 | 5.92 | 0.17
+fixed | 6.75, 7.25 | 6.67 | 0.58
+sourced | 5.50, 6.33 | 5.83 | 0.50
+fixed1 | 5.75 | 5.83 | 0.17
+fixed3 | 6.00, 7.00, 7.17 | 6.33 | 0.83
+
+first drafts, before any setup differs: codelab 6.00, fixed 6.75, sourced 5.50, fixed1 5.75, fixed3 6.00 ; all 60: 6.00
+new facts a round adds to what the same run already had:
+  round 2: +0.8 (+0.4 to +1.2) over 36 runs; none in 21
+  round 3: +0.2 (+0.0 to +0.4) over 12 runs; none in 10
+
+fixed against fixed1: change +0.8 (-0.1 to +1.8), more facts on 6 topics, same on 3, fewer on 3
+fixed3 against fixed: change -0.3 (-1.2 to +0.3), more facts on 4 topics, same on 3, fewer on 5
+fixed1 against codelab: change -0.1 (-0.8 to +0.6), more facts on 3 topics, same on 6, fewer on 3
+fixed against codelab: change +0.8 (-0.1 to +1.6), more facts on 6 topics, same on 3, fewer on 3
+sourced against fixed: change -0.8 (-1.8 to -0.1), more facts on 2 topics, same on 3, fewer on 7
+
+without the topic whose 3-round course came back empty (11 topics):
+  codelab: 6.0
+  fixed: 6.9
+  sourced: 6.1
+  fixed1: 5.9
+  fixed3: 6.9
+
+codelab judge, first verdict: Counter({'pass': 11, 'fail': 1}) rounds: Counter({1: 11, 2: 1})
+  the history of the Erie Canal: 3 facts in the first draft, 1 round(s)
+  how vaccines train the immune system: 6 facts in the first draft, 1 round(s)
+  the basics of photosynthesis: 6 facts in the first draft, 1 round(s)
+  the French Revolution: 9 facts in the first draft, 1 round(s)
+  how TCP congestion control works: 5 facts in the first draft, 1 round(s)
+  the life cycle of stars: 9 facts in the first draft, 1 round(s)
+  the Apollo 11 mission: 5 facts in the first draft, 1 round(s)
+  the Black Death: 5 facts in the first draft, 2 round(s)
+  plate tectonics: 8 facts in the first draft, 1 round(s)
+  the construction of the Panama Canal: 6 facts in the first draft, 1 round(s)
+  the discovery of the structure of DNA: 4 facts in the first draft, 1 round(s)
+  the history of the Linux kernel: 6 facts in the first draft, 1 round(s)

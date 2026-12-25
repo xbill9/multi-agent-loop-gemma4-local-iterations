@@ -16,13 +16,21 @@ A sibling of [multi-agent-loop-gemma4-local](https://github.com/xbill9/multi-age
 
 The gain is about the same size for each model; only E4B's interval excludes zero. The second round and the fixed critique change together here, so the table does not say how much each contributes. The codelab column has the builder read every draft and verdict, where the original builder reads the whole session.
 
-Run through the whole app with the original builder setting, E2B on the laptop CPU gives a similar result, one course per topic on the same 12 topics:
+Run through the whole app, E2B on the laptop CPU points the same way. One course per topic on the same 12 topics; the codelab row keeps the original builder setting:
 
-| Setup | Rounds | Facts | Unsourced figures, total | Seconds, median |
-| :--- | ---: | ---: | ---: | ---: |
-| Codelab loop | 1.1 | 5.9 | 1 | 158 |
-| 2 rounds, fixed critique | 2.0 | 6.7 | 5 | 216 |
-| Change per course, 95% interval | | +0.8 (-0.1 to +1.6) | +0.3 (+0.0 to +0.8) | |
+| Setup | Rounds | Facts | Change against the default, 95% interval | Unsourced figures, total | Seconds, median |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Codelab loop | 1.1 | 5.9 | -0.8 (-1.6 to +0.1) | 1 | 158 |
+| 1 round | 1.0 | 5.8 | -0.8 (-1.8 to +0.1) | 3 | 145 |
+| **2 rounds, fixed critique (default)** | 2.0 | **6.7** | - | 5 | 216 |
+| 3 rounds, fixed critique | 3.0 | 6.3 | -0.3 (-1.2 to +0.3) | 8 | 325 |
+| 2 rounds, `sourced` critique | 2.0 | 5.8 | -0.8 (-1.8 to -0.1) | 1 | 205 |
+
+Counted inside each run, so that a lucky first draft does not matter, the second round adds +0.8 facts to the drafts (+0.4 to +1.2, 36 runs) and the third +0.2 (+0.0 to +0.4, 12 runs), with nothing new in 10 of the 12 third rounds. `scripts/rounds.py` prints this.
+
+One 3-round course came back as the single word `content_builder` and scores 0; the other 11 average 6.9, the same as the default on those topics. The app now asks again when a reply is only the agent's own name.
+
+The `sourced` critique tells the researcher to use only what its search returned. It ends with 1 unsourced figure and loses the extra facts, so the default stays `fixed`.
 
 ⚠️ **The extra facts come with extra unsourced figures.** Numbers of three or more digits that appear in none of the topic's source articles, total over the same 12 courses:
 
@@ -83,13 +91,14 @@ make serve               # E2B on an RTX 3050; M=e4b or M=12b, HW=cpu
 make run                 # agents on :8001-:8004, web app on :8000
 make smoke               # in a second terminal: six courses through the web app
 make report              # recompute every table from results/
+python3 scripts/rounds.py   # what each round added, whole-app runs
 scripts/arms.sh cpu <label> e2b   # the whole-app comparison; stops and resumes
 ```
 
 | Setting | Default | Meaning |
 | :--- | :--- | :--- |
 | `LOOP_MAX` | `2` | most research rounds |
-| `LOOP_CRITIQUE` | `fixed` | `fixed`: one constant request for specifics, no model call; `sourced`: the same, limited to what the search returned (not measured yet); `judge`: the judge agent |
+| `LOOP_CRITIQUE` | `fixed` | `fixed`: one constant request for specifics, no model call; `sourced`: the same, limited to what the search returned; `judge`: the judge agent |
 | `LOOP_STOP` | `never` | `never`: run `LOOP_MAX` rounds; `judge`: stop at a pass; `novelty`: stop when little is new |
 | `LOOP_BUDGET_S` | `0` | seconds for the whole course; 0 is no limit |
 | `BUILDER_CONTEXT` | `drafts` | `drafts`: every draft and verdict; `last`: the last draft and all feedback; `full`: the whole session |
@@ -103,7 +112,7 @@ The codelab's loop is `LOOP_MAX=3 LOOP_CRITIQUE=judge LOOP_STOP=judge BUILDER_CO
 - **One run holds every cap.** Each run goes 10 rounds; its first N rounds are what a cap of N produces. The builder then writes a course from the first 1, 2, 3, 5 and 10 rounds.
 - **Scoring is code.** 12 topics with 10 facts each (`scripts/facts.py`), every fact checked against the source articles.
 - **Search is fixed.** The researcher searches saved copies of 15 Wikipedia articles, so every run sees the same results. The app itself searches live Wikipedia.
-- **72 runs, 648 courses:** 12 topics, 3 models, 2 critiques, all on the 3050. The CPU timing runs cover 4 topics; the whole-app comparison (`scripts/arms.sh`) adds 24 E2B courses on the CPU.
+- **72 runs, 648 courses:** 12 topics, 3 models, 2 critiques, all on the 3050. The CPU timing runs cover 4 topics; the whole-app comparison (`scripts/arms.sh`) adds 60 E2B courses on the CPU.
 - `scripts/batch.sh` reruns it; `results/` has every draft, verdict and course.
 
 **Scope:** one run per topic, model and critique, so differences of a few tenths of a fact are within noise. The score counts whether facts are present and says nothing about style or teaching quality. "Codelab loop" is replayed from the recorded runs, with the builder reading every draft and verdict.

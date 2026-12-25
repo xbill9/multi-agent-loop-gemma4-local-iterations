@@ -1,0 +1,13 @@
+# captured 2026-12-25T13:55:52-05:00 on the laptop that ran the courses
+Model name:                              13th Gen Intel(R) Core(TM) i7-1360P
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi       8.9Gi       2.2Gi       1.0Gi       5.9Gi       6.5Gi
+google-adk 2.17.1 
+litellm 1.114.1 
+a2a-sdk 1.4.1 
+google-genai 3.12.0 
+Python 3.14.7
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 14.2.0 for Linux x86_64
+/home/xbill/llama.cpp/build-cpu/bin/llama-server -m /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf --alias gemma-4-e2b --host 127.0.0.1 --port 8080 -c 32768 --parallel 1 -fa 1 -t 6 -tb 12 -ctk f16 -ctv f16 --jinja --reasoning off --metrics --temp 1.0 --top-k 64 --top-p 0.95 
+-rw-rw-r-- 1 xbill xbill 2620370912 Oct 11 22:25 /home/xbill/models/gemma-4-E2B-it-qat-q4_0-exact-v2/gemma-4-E2B-it-q4_0-exact.gguf

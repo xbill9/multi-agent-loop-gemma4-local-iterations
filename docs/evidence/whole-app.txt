@@ -1,0 +1,10 @@
+#### Whole-app runs, e2b-i7-1360P (change is against the default, same topics)
+
+| Setup | Courses | Rounds | Facts | Change, 95% interval | Unsourced numbers | Change, 95% interval | Seconds, median |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| codelab | 12 | 1.1 | 5.9 | -0.8 (-1.6 to +0.1) | 0.08 | -0.3 (-0.8 to +0.0) | 158 |
+| fixed | 12 | 2.0 | 6.7 | - | 0.42 | - | 216 |
+| sourced | 12 | 2.0 | 5.8 | -0.8 (-1.8 to -0.1) | 0.08 | -0.3 (-0.8 to +0.0) | 205 |
+| fixed1 | 12 | 1.0 | 5.8 | -0.8 (-1.8 to +0.1) | 0.25 | -0.2 (-0.8 to +0.5) | 145 |
+| fixed3 | 12 | 3.0 | 6.3 | -0.3 (-1.2 to +0.3) | 0.67 | +0.2 (-0.2 to +0.8) | 325 |
+
