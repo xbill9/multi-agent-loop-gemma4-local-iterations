@@ -6,7 +6,7 @@ tags: gemma, adk, ai, agents
 cover_image: https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-iterations/main/docs/devto-cover.47f9238d.jpg
 ---
 
-If your agent app sends work back for another pass, two rounds are enough. I counted facts in 60 courses written by a four-agent ADK app running Gemma 4 E2B on a laptop CPU. A second research round added 0.8 facts out of 10. A third added 0.2, and found nothing new in 10 of 12 runs.
+Send an agent's work back for another pass and you expect it to keep getting better. In this app it stopped after two rounds. I counted facts in 60 courses written by a four-agent ADK app running Gemma 4 E2B on a laptop CPU: the second research round added 0.8 facts out of 10, and the third added 0.2, with nothing new in 10 of 12 runs.
 
 On a laptop every round is a wait. The median course took 145 seconds with one round, 216 with two and 325 with three.
 
