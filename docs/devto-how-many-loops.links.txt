@@ -1,4 +1,4 @@
-devto-gde = PENDING
+devto-gde = https://dev.to/gde/how-many-times-should-an-ai-agent-loop-run-two-rounds-and-stop-5bb4
 builder = SKIP
 medium = PENDING
 substack = PENDING
